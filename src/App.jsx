@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import "./App.css";
 import Fallback from "./components/Fallback";
+import useReducedMotion from "./hooks/useReducedMotion";
 
 const Scene = lazy(() => import("./components/Scene"));
 
@@ -8,6 +9,7 @@ function App() {
   const [color, setColor] = useState("#8b5cf6");
   const [wireframe, setWireframe] = useState(false);
   const [autoRotate, setAutoRotate] = useState(true);
+  const prefersReducedMotion = useReducedMotion();
 
   const colors = [
     "#8b5cf6",
@@ -77,14 +79,18 @@ function App() {
         </div>
 
         <div className="scene-container">
-          <Suspense fallback={<Fallback />}>
-            <Scene
-              color={color}
-              autoRotate={autoRotate}
-              wireframe={wireframe}
-            />
-          </Suspense>
-        </div>
+          {prefersReducedMotion ? (
+            <Fallback />
+          ) : (
+            <Suspense fallback={<Fallback />}>
+              <Scene
+                color={color}
+                autoRotate={autoRotate}
+                wireframe={wireframe}
+              />
+            </Suspense>
+          )}
+</div>
       </section>
     </main>
   );
